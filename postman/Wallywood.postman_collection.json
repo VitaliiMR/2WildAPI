@@ -1,0 +1,267 @@
+{
+  "info": {
+    "_postman_id": "bc8bc16a-a94d-42a4-8271-51f53498f836",
+    "name": "Wallywood",
+    "description": "CRUD and authentication requests for the Wallywood API. Login as admin first to save the bearer token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" },
+    { "key": "userId", "value": "999999" },
+    { "key": "posterId", "value": "999999" },
+    { "key": "genreId", "value": "999999" },
+    { "key": "cartlineId", "value": "999999" },
+    { "key": "ratingId", "value": "999999" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login as admin",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Login succeeds', function () { pm.response.to.have.status(200); });",
+                "pm.collectionVariables.set('token', pm.response.json().accessToken);"
+              ]
+            }
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"info@webudvikler.dk\",\n  \"password\": \"password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        { "name": "Get users", "request": { "method": "GET", "url": "{{baseUrl}}/users" } },
+        { "name": "Get user", "request": { "method": "GET", "url": "{{baseUrl}}/users/{{userId}}" } },
+        {
+          "name": "Create user",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('User created', function () { pm.response.to.have.status(201); });",
+                "pm.collectionVariables.set('userId', String(pm.response.json().id));"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"firstname\": \"New\",\n  \"lastname\": \"Customer\",\n  \"email\": \"new.customer.{{$timestamp}}@example.com\",\n  \"password\": \"change-this-password\",\n  \"role\": \"USER\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/users"
+          }
+        },
+        {
+          "name": "Update user",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"lastname\": \"Updated\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/users/{{userId}}"
+          }
+        },
+        { "name": "Delete user", "request": { "method": "DELETE", "url": "{{baseUrl}}/users/{{userId}}" } }
+      ]
+    },
+    {
+      "name": "Posters",
+      "item": [
+        { "name": "Get posters", "request": { "method": "GET", "url": "{{baseUrl}}/posters" } },
+        { "name": "Get poster", "request": { "method": "GET", "url": "{{baseUrl}}/posters/{{posterId}}" } },
+        {
+          "name": "Create poster",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Poster created', function () { pm.response.to.have.status(201); });",
+                "pm.collectionVariables.set('posterId', String(pm.response.json().id));"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Example poster\",\n  \"slug\": \"postman-example-poster\",\n  \"description\": \"A demo poster\",\n  \"image\": \"https://example.com/poster.jpg\",\n  \"width\": 70,\n  \"height\": 100,\n  \"price\": 99.95,\n  \"stock\": 4,\n  \"genreIds\": []\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/posters"
+          }
+        },
+        {
+          "name": "Update poster",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"stock\": 5,\n  \"genreIds\": [5]\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/posters/{{posterId}}"
+          }
+        },
+        { "name": "Delete poster", "request": { "method": "DELETE", "url": "{{baseUrl}}/posters/{{posterId}}" } }
+      ]
+    },
+    {
+      "name": "Genres",
+      "item": [
+        { "name": "Get genres", "request": { "method": "GET", "url": "{{baseUrl}}/genres" } },
+        { "name": "Get genre", "request": { "method": "GET", "url": "{{baseUrl}}/genres/{{genreId}}" } },
+        {
+          "name": "Create genre",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Genre created', function () { pm.response.to.have.status(201); });",
+                "pm.collectionVariables.set('genreId', String(pm.response.json().id));"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Example genre\",\n  \"slug\": \"postman-example-{{$timestamp}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/genres"
+          }
+        },
+        {
+          "name": "Update genre",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Updated genre\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/genres/{{genreId}}"
+          }
+        },
+        { "name": "Delete genre", "request": { "method": "DELETE", "url": "{{baseUrl}}/genres/{{genreId}}" } }
+      ]
+    },
+    {
+      "name": "Cartlines",
+      "item": [
+        { "name": "Get cartlines", "request": { "method": "GET", "url": "{{baseUrl}}/cartlines" } },
+        { "name": "Get cartline", "request": { "method": "GET", "url": "{{baseUrl}}/cartlines/{{cartlineId}}" } },
+        {
+          "name": "Create cartline",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Cartline created', function () { pm.response.to.have.status(201); });",
+                "pm.collectionVariables.set('cartlineId', String(pm.response.json().id));"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"userId\": {{userId}},\n  \"posterId\": {{posterId}},\n  \"quantity\": 1\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/cartlines"
+          }
+        },
+        {
+          "name": "Update cartline",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 2\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/cartlines/{{cartlineId}}"
+          }
+        },
+        { "name": "Delete cartline", "request": { "method": "DELETE", "url": "{{baseUrl}}/cartlines/{{cartlineId}}" } }
+      ]
+    },
+    {
+      "name": "User Ratings",
+      "item": [
+        { "name": "Get ratings", "request": { "method": "GET", "url": "{{baseUrl}}/user-ratings" } },
+        { "name": "Get rating", "request": { "method": "GET", "url": "{{baseUrl}}/user-ratings/{{ratingId}}" } },
+        {
+          "name": "Create rating",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Rating created', function () { pm.response.to.have.status(201); });",
+                "pm.collectionVariables.set('ratingId', String(pm.response.json().id));"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"userId\": {{userId}},\n  \"posterId\": {{posterId}},\n  \"numStars\": 5\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/user-ratings"
+          }
+        },
+        {
+          "name": "Update rating",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"numStars\": 4\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/user-ratings/{{ratingId}}"
+          }
+        },
+        { "name": "Delete rating", "request": { "method": "DELETE", "url": "{{baseUrl}}/user-ratings/{{ratingId}}" } }
+      ]
+    },
+    {
+      "name": "Genre Poster Relations",
+      "item": [
+        { "name": "Get relations", "request": { "method": "GET", "url": "{{baseUrl}}/genre-poster-rels" } },
+        { "name": "Get relation", "request": { "method": "GET", "url": "{{baseUrl}}/genre-poster-rels/{{genreId}}/{{posterId}}" } },
+        {
+          "name": "Create relation",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Relation created', function () { pm.response.to.have.status(201); });"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"genreId\": {{genreId}},\n  \"posterId\": {{posterId}}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/genre-poster-rels"
+          }
+        },
+        {
+          "name": "Update relation",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"posterId\": {{posterId}}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/genre-poster-rels/{{genreId}}/{{posterId}}"
+          }
+        },
+        { "name": "Delete relation", "request": { "method": "DELETE", "url": "{{baseUrl}}/genre-poster-rels/{{genreId}}/{{posterId}}" } }
+      ]
+    }
+  ]
+}

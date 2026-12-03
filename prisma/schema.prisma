@@ -1,0 +1,100 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// USERS
+model User {
+  id        Int      @id @default(autoincrement())
+  firstname String
+  lastname  String
+  email     String   @unique
+  password  String
+  role      String   @default("USER")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  cartlines    Cartline[]
+  userRatings  UserRating[]
+
+  @@map("users")
+}
+
+// POSTERS
+model Poster {
+  id          Int      @id @default(autoincrement())
+  name        String
+  slug        String
+  description String
+  image       String
+  width       Int
+  height      Int
+  price       Float
+  stock       Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  cartlines       Cartline[]
+  userRatings     UserRating[]
+  genrePosterRels GenrePosterRel[]
+
+  @@map("posters")
+}
+
+// GENRES
+model Genre {
+  id        Int      @id @default(autoincrement())
+  title     String
+  slug      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  genrePosterRels GenrePosterRel[]
+
+  @@map("genres")
+}
+
+// CARTLINES
+model Cartline {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  posterId  Int
+  quantity  Int
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id])
+  poster Poster @relation(fields: [posterId], references: [id])
+
+  @@map("cartlines")
+}
+
+// USER RATINGS
+model UserRating {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  posterId  Int
+  numStars  Int
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id])
+  poster Poster @relation(fields: [posterId], references: [id])
+
+  @@map("userRatings")
+}
+
+// GENRE-POSTER RELATION
+model GenrePosterRel {
+  genreId  Int
+  posterId Int
+
+  genre  Genre  @relation(fields: [genreId], references: [id])
+  poster Poster @relation(fields: [posterId], references: [id])
+
+  @@id([genreId, posterId])
+  @@map("genrePosterRel")
+}

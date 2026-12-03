@@ -1,0 +1,9 @@
+node_modules
+/generated/prisma
+/src/generated/prisma
+/dist
+.env
+.env.*
+!.env.example
+dev.db
+dev.db-journal
