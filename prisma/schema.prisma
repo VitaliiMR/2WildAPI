@@ -8,6 +8,11 @@ datasource db {
   provider = "sqlite"
 }
 
+enum role {
+  ADMIN
+  USER
+}
+
 // USERS
 model User {
   id        Int      @id @default(autoincrement())
